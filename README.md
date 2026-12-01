@@ -1,16 +1,10 @@
 # RevenueLens
 
-RevenueLens investigates **current US retail and food services sales** using official Census Bureau data in **native USD**. A reader can inspect the national headline, sector contributions, adjustment basis, release status, uncertainty, and the source coordinates behind the reported estimates.
+RevenueLens shows how US retail sales changed and which industries accounted for the movement. The October 2026 snapshot comes from the Census Bureau’s November 17 release. Seasonally adjusted sales reached $748.2 billion. The estimated monthly change was +0.2% ±0.4 percentage points at 90% confidence, leaving the direction uncertain.
 
-The current snapshot is the **November 17, 2026 Census release for October 2026**. The latest seasonally adjusted headline is **$748.2 billion**, with official month-over-month change **+0.2% ±0.4 percentage points at 90% confidence**. That interval includes zero, so the release does not establish a nonzero monthly change at that confidence level. The observations are **nominal**, not price-adjusted. [Official release](https://www.census.gov/retail/marts/www/marts_current.pdf), [Census Retail Trade program](https://www.census.gov/retail/index.html).
+[Open the retail report](https://revenuelens-five.vercel.app/) · [Explore historical invoices](https://revenuelens-five.vercel.app/lab.html) · [Census release](https://www.census.gov/retail/marts/www/marts_current.pdf)
 
-**Release channels:** the [public GitHub repository](https://github.com/nirajmohabey/revenuelens) contains the full standalone source, pipelines, retained report snapshots, stakeholder handoff, and checks. The initial source publication, commit `0fd06f0`, passed its [first GitHub Actions run](https://github.com/nirajmohabey/revenuelens/actions/runs/45318929950). The [public portfolio demo](https://portfolio-niraj-mohabeys-projects.vercel.app/revenuelens/demo/index.html) opens without sign-in. The separate [owner-private RevenueLens site](https://revenuelens-retail-intelligence.flowerycider4.chatgpt.site) requires authorized ChatGPT sign-in; its recorded authenticated checks are in [private live verification](docs/LIVE_VERIFICATION.md). Public source publication preserves the private Site's audience.
-
-The current source includes selected-brief **Download PDF** actions, US Letter print pagination, and keyboard chart fixes from the portfolio demo. Native Chrome **Print preview / Save as PDF** passed for both current and historical briefs on desktop and in Responsive 390 × 844 emulation: four saved PDFs, eight pages, and 108 content checks. Sources, uncertainty, currency boundaries, and the historical fixed FX note were retained. These observations are from the public portfolio release; see [release channels and print verification](docs/PUBLIC_RELEASE.md) for the exact scope, including the distinction from a physical mobile device and a later private Site deployment.
-
-## Stakeholder decision and acceptance
-
-The [stakeholder acceptance and handoff record](docs/STAKEHOLDER_ACCEPTANCE.md) connects a clearly simulated commercial-manager decision to six recorded review checkpoints, the report's limits, actual project-owner feedback, and a reproducible handoff. It reuses dated technical evidence; it does not claim an outside customer review, independent sign-off, measured business savings, or newly executed browser tests. This is the bounded RevenueLens addition from the revised portfolio improvement handbook.
+Use either report’s **Download PDF** action to save a brief. The retail report uses native USD. The invoice lab uses historical UK transaction data and labels its optional USD conversion. [Data and currency policy](docs/CURRENCY_POLICY.md) · [Analyst handoff](docs/STAKEHOLDER_ACCEPTANCE.md).
 
 ## Open the included application
 
