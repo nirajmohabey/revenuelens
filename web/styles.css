@@ -131,3 +131,23 @@ dialog{width:min(880px,calc(100vw - 35px));max-height:88dvh;border:1px solid #db
   .source-grid .hash, .source-file .mono { font-size: 8pt; }
   .print-only { display: block; font-size: 8pt; color: #333; }
 }
+
+.desktop-report {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 15px 20px;
+  margin: 0 0 18px;
+  background: #f0f4ff;
+  border: 1px solid #cfdaef;
+  border-radius: 10px;
+}
+.desktop-report h2 { margin: 0 0 4px; font-size: 17px; color: #253b65; }
+.desktop-report p { margin: 0; font-size: 13px; color: #42516a; }
+.desktop-report-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.desktop-report-actions > a:first-child { font-size: 14px; color: #2948a5; }
+.desktop-report-actions .button { display: inline-flex; align-items: center; gap: 6px; }
+.desktop-report-actions svg { width: 16px; height: 16px; }
+@media print { .desktop-report { display: none; } }

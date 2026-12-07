@@ -19,7 +19,28 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Offline current-market and historical fixture invariants
         run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Verify Power BI inputs and the editable download
+        run: |
+          python -m pipeline.market download
+          python -m pipeline.powerbi --check
+          python scripts/package_powerbi.py --check
       - name: Build browser report
         run: npm run build
       - name: Validate report exports and browser model
         run: npm test
+      - name: Build the dashboard container
+        run: docker build --tag revenuelens:ci .
+      - name: Verify the served dashboard and Power BI downloads
+        run: |
+          docker run --detach --name revenuelens-check --read-only --cap-drop=ALL \
+            --security-opt no-new-privileges --publish 127.0.0.1:4317:4317 revenuelens:ci
+          trap 'docker logs revenuelens-check; docker rm --force revenuelens-check' EXIT
+          test "$(docker exec revenuelens-check id -u)" -ne 0
+          base=http://127.0.0.1:4317
+          curl --fail --silent --show-error --retry 12 --retry-delay 1 --retry-all-errors \
+            "$base/" --output "$RUNNER_TEMP/landing.html"
+          cmp dist/index.html "$RUNNER_TEMP/landing.html"
+          for file in data/market.json downloads/RevenueLens.pbix downloads/RevenueLens-Power-BI.zip downloads/RevenueLens-report.pdf; do
+            curl --fail --silent --show-error "$base/$file" --output "$RUNNER_TEMP/served-file"
+            cmp "dist/$file" "$RUNNER_TEMP/served-file"
+          done

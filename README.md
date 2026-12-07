@@ -4,6 +4,10 @@ RevenueLens shows how US retail sales changed and which industries accounted for
 
 [Open the retail report](https://revenuelens-five.vercel.app/) · [Explore historical invoices](https://revenuelens-five.vercel.app/lab.html) · [Census release](https://www.census.gov/retail/marts/www/marts_current.pdf)
 
+## Power BI report
+
+Use **Market overview**, **Sector drivers**, and **Source detail** to trace the national estimate to its workbook cell and compare two release vintages. For September 2026, Census revised its seasonally adjusted sales estimate from $745.021 billion to $746.637 billion. The Power BI model retains both values. The standalone report opens in free Power BI Desktop on Windows with its data included. [Download the PBIX](https://revenuelens-five.vercel.app/downloads/RevenueLens.pbix) · [View the report pages](https://revenuelens-five.vercel.app/downloads/RevenueLens-report.pdf) · [Download editable project](https://revenuelens-five.vercel.app/downloads/RevenueLens-Power-BI.zip) · [Walkthrough and refresh instructions](powerbi/README.md)
+
 Use either report’s **Download PDF** action to save a brief. The retail report uses native USD. The invoice lab uses historical UK transaction data and labels its optional USD conversion. [Data and currency policy](docs/CURRENCY_POLICY.md) · [Analyst handoff](docs/STAKEHOLDER_ACCEPTANCE.md).
 
 ## Open the included application
@@ -19,6 +23,15 @@ npm run serve
 Open **http://127.0.0.1:4317** for the current US report. A separate **historical invoice lab** is available at **http://127.0.0.1:4317/lab.html**. Use `npm run serve -- --port 4318` for another local port and Ctrl+C to stop the server. Serve `dist/` over HTTP; `file://` cannot reliably load the report snapshots.
 
 The primary report uses official national industry estimates. It does not represent a current retailer's customer data. The historical lab demonstrates invoice and cohort analysis on a different, clearly labeled source; it is not substituted for current US observations.
+
+To serve the dashboard and report downloads in Docker, run the following from the repository root and open `http://127.0.0.1:4317`. The container runs as a non-root user and serves the checked-in release files.
+
+```sh
+docker build -t revenuelens .
+docker run --rm --read-only --cap-drop=ALL -p 127.0.0.1:4317:4317 revenuelens
+```
+
+The [native verification record](artifacts/powerbi_release.json) includes the nine DAX checks, the two-release comparison, and hashes for the three public downloads. Power BI Desktop refreshed the extracted project and then reopened the standalone PBIX with the same 1,428 rows and results. GitHub Actions checks the source workbooks and packaged project, then serves the dashboard and verifies the download bytes from a read-only Docker container.
 
 ## Rebuild the current US snapshot
 
@@ -62,7 +75,7 @@ python -m pipeline.cli validate
 
 The historical database is `data/revenuelens.sqlite3`. Original workbook files in `data/raw/` and the database are excluded from Git. The optional 124 MB `artifacts/FactInvoiceLine.csv` is generated locally for Power BI import and excluded from Git; small monthly/cohort CSVs and the report JSON remain reviewable. To regenerate lab exports from its existing database, use `python -m pipeline.cli export`.
 
-The lab preserves duplicate candidates, quarantines inconsistent invoices, reconciles source movement exactly in integer units of 1/10,000 GBP, separates anonymous-customer coverage, and keeps mature cohort denominators fixed. See [historical metrics](docs/METRICS.md), [historical verification](docs/VERIFICATION.md), and [optional Power BI integration](docs/POWER_BI.md). No `.pbix` or executed PostgreSQL deployment is claimed.
+The lab preserves duplicate candidates, quarantines inconsistent invoices, reconciles source movement exactly in integer units of 1/10,000 GBP, separates anonymous-customer coverage, and keeps mature cohort denominators fixed. See [historical metrics](docs/METRICS.md), [historical verification](docs/VERIFICATION.md), and [optional invoice-lab Power BI integration](docs/POWER_BI.md).
 
 ## Repository map
 

@@ -1,0 +1,697 @@
+{
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-US",
+    "sourceQueryCulture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "dataAccessOptions": {
+      "legacyRedirects": true
+    },
+    "discourageImplicitMeasures": true,
+    "tables": [
+      {
+        "name": "Period",
+        "lineageTag": "b44f0d23-e5a3-5234-a624-f171f69cf9c7",
+        "columns": [
+          {
+            "name": "Month",
+            "dataType": "string",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "lineageTag": "1f8b259b-f473-574e-ba09-7ac2a77c3fc4"
+          },
+          {
+            "name": "Month start",
+            "dataType": "dateTime",
+            "sourceColumn": "Month start",
+            "summarizeBy": "none",
+            "lineageTag": "c0b9fd11-0664-5637-a2b3-0a4ba1aded05",
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Period",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Payload = Binary.FromText(\"H4sIAAAAAAAC/1XQsQ3CUBAE0V6IQfK3d89QC6L/NhCBR0x2p4n2vd+3fduPx7Zu9+v6PZ/7FXbC7nAQDocQ4lBCHYYwDifhdHgSng4vwkthbVdYmwPLl5cvlq//5cEqtgpWsVWwiq2CVWwVrGKrYBVbBavYKljFVsEqtgpWsVWwiq2CVWxVrGqrYlVbFavaqljVVsWqtipWtVWxqq2KVW1VrGqrYlVbFavaqljVVoPV2GqwGlsNVmOrwWpsNViNrQarsdVgNbYarMZWg9XYarCay+rzBQG2745/BAAA\", BinaryEncoding.Base64),",
+                "    Rows = Json.Document(Binary.Decompress(Payload, Compression.GZip)),",
+                "    Data = Table.FromRows(Rows, {\"Month\", \"Month start\"})",
+                "in",
+                "    Table.TransformColumnTypes(Data, {{\"Month\", type text}, {\"Month start\", type date}}, \"en-US\")"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Sector",
+        "lineageTag": "dac0f197-e855-5685-8a06-d992e1b45c02",
+        "columns": [
+          {
+            "name": "Sector ID",
+            "dataType": "string",
+            "sourceColumn": "Sector ID",
+            "summarizeBy": "none",
+            "lineageTag": "6ae6b1fd-723b-5452-a02f-3077f2a412f0"
+          },
+          {
+            "name": "Sector",
+            "dataType": "string",
+            "sourceColumn": "Sector",
+            "summarizeBy": "none",
+            "lineageTag": "91833fc4-28d3-5a6b-a9be-5c8156a624bb"
+          },
+          {
+            "name": "Series type",
+            "dataType": "string",
+            "sourceColumn": "Series type",
+            "summarizeBy": "none",
+            "lineageTag": "74ec741e-f76f-5645-9698-d8344a5f76f4"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sector",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Payload = Binary.FromText(\"H4sIAAAAAAAC/3WRMU/DQAyF/8opQ6cslIayAoKylIGOVQf3YhKr7jnyXSrx77HVLk3E+vyd/d67/b4qUoCrunphDooFiMMi/Ii0IaNeKGK24Rb0hCVc2UO9r1arB5eliIYL9hQZs70bQIvzO4w2uZFLEz5GTVRGRYN6OeOUeTThnU1RSRR9FQwDE6Tr/Tt2ZcLrSNxS6gzsQFtMU6jxo55iEY54QYUOQ7bxfN2TCZ8IXHoPgJolAYcIOjO5NmEDWZiSL4NCkmbrnk14Yyn91R1ES5BFaXa48QZ3g2gxsrZWjsdfdytymqFe4QaTxeBwRo09pJby1GDjLW4pR2SGhDLm249aqCnqJX6Zfa/kP2q99LvfaFFHhVT8W1qldPJoA8P93xz+ACVa/ZxNAgAA\", BinaryEncoding.Base64),",
+                "    Rows = Json.Document(Binary.Decompress(Payload, Compression.GZip)),",
+                "    Data = Table.FromRows(Rows, {\"Sector ID\", \"Sector\", \"Series type\"})",
+                "in",
+                "    Table.TransformColumnTypes(Data, {{\"Sector ID\", type text}, {\"Sector\", type text}, {\"Series type\", type text}}, \"en-US\")"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Adjustment",
+        "lineageTag": "af13bf9d-da5f-5df5-a0a9-9d703e83a35e",
+        "columns": [
+          {
+            "name": "Basis",
+            "dataType": "string",
+            "sourceColumn": "Basis",
+            "summarizeBy": "none",
+            "lineageTag": "45b5636e-4a7d-523f-84bb-ef7dc3a02428"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Adjustment",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Payload = Binary.FromText(\"H4sIAAAAAAAC/4uOVgp2VIrViVbyA9GxAOgGJvMQAAAA\", BinaryEncoding.Base64),",
+                "    Rows = Json.Document(Binary.Decompress(Payload, Compression.GZip)),",
+                "    Data = Table.FromRows(Rows, {\"Basis\"})",
+                "in",
+                "    Table.TransformColumnTypes(Data, {{\"Basis\", type text}}, \"en-US\")"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Release",
+        "lineageTag": "923ba4f8-ee01-55b0-bf51-b45f85b195ae",
+        "columns": [
+          {
+            "name": "Vintage",
+            "dataType": "string",
+            "sourceColumn": "Vintage",
+            "summarizeBy": "none",
+            "lineageTag": "dcc47886-08be-5437-ad79-e7ad400ee41f"
+          },
+          {
+            "name": "Data through",
+            "dataType": "string",
+            "sourceColumn": "Data through",
+            "summarizeBy": "none",
+            "lineageTag": "f6a78d3f-da9e-5682-af25-55990b47c2f4"
+          },
+          {
+            "name": "Latest month start",
+            "dataType": "dateTime",
+            "sourceColumn": "Latest month start",
+            "summarizeBy": "none",
+            "lineageTag": "0e86c054-a45a-539f-ace9-e357f7fb8760",
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Release",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Payload = Binary.FromText(\"H4sIAAAAAAAC/4uOVjIyMDLTNTTQNTRV0oFwDCwRLF0DQ6VYHZgqQ11Dc5icoQGCBVYVCwCNOgQ2TQAAAA==\", BinaryEncoding.Base64),",
+                "    Rows = Json.Document(Binary.Decompress(Payload, Compression.GZip)),",
+                "    Data = Table.FromRows(Rows, {\"Vintage\", \"Data through\", \"Latest month start\"})",
+                "in",
+                "    Table.TransformColumnTypes(Data, {{\"Vintage\", type text}, {\"Data through\", type text}, {\"Latest month start\", type date}}, \"en-US\")"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Observation",
+        "lineageTag": "8aaffd40-f89b-59d7-93b3-4227806cf881",
+        "columns": [
+          {
+            "name": "Point key",
+            "dataType": "string",
+            "sourceColumn": "Point key",
+            "summarizeBy": "none",
+            "lineageTag": "19b17f00-9be4-50a5-b2dd-2c6f538a261e",
+            "isHidden": true
+          },
+          {
+            "name": "Release key",
+            "dataType": "string",
+            "sourceColumn": "Release key",
+            "summarizeBy": "none",
+            "lineageTag": "f87442d5-76e8-5c0a-8b92-26e29c152e3a",
+            "isHidden": true
+          },
+          {
+            "name": "Month key",
+            "dataType": "string",
+            "sourceColumn": "Month key",
+            "summarizeBy": "none",
+            "lineageTag": "34a5a836-07e5-5864-9fd8-bc93a55944b2",
+            "isHidden": true
+          },
+          {
+            "name": "Sector key",
+            "dataType": "string",
+            "sourceColumn": "Sector key",
+            "summarizeBy": "none",
+            "lineageTag": "1b722468-dd2c-5b1e-a67a-f456dc6f308f",
+            "isHidden": true
+          },
+          {
+            "name": "Basis key",
+            "dataType": "string",
+            "sourceColumn": "Basis key",
+            "summarizeBy": "none",
+            "lineageTag": "180f4941-5888-53a2-9085-52c67abdc375",
+            "isHidden": true
+          },
+          {
+            "name": "Level",
+            "dataType": "int64",
+            "sourceColumn": "Level",
+            "summarizeBy": "none",
+            "lineageTag": "2c45a0ef-750c-5c93-9bd4-9969a0da59ba",
+            "isHidden": true
+          },
+          {
+            "name": "Observed state",
+            "dataType": "string",
+            "sourceColumn": "Observed state",
+            "summarizeBy": "none",
+            "lineageTag": "ce123d78-93f8-5bdc-b7df-bce285fbb6b9",
+            "isHidden": true
+          },
+          {
+            "name": "Estimate flag",
+            "dataType": "string",
+            "sourceColumn": "Estimate flag",
+            "summarizeBy": "none",
+            "lineageTag": "2ebb7000-9263-5914-b72b-66e6dd163bce",
+            "isHidden": true
+          },
+          {
+            "name": "Source file",
+            "dataType": "string",
+            "sourceColumn": "Source file",
+            "summarizeBy": "none",
+            "lineageTag": "46a28ff3-f414-5cbb-b615-bb343c240d34",
+            "isHidden": true
+          },
+          {
+            "name": "Source sheet",
+            "dataType": "string",
+            "sourceColumn": "Source sheet",
+            "summarizeBy": "none",
+            "lineageTag": "2e512b28-1c42-58da-a854-1d37fd6ea18b",
+            "isHidden": true
+          },
+          {
+            "name": "Source cell",
+            "dataType": "string",
+            "sourceColumn": "Source cell",
+            "summarizeBy": "none",
+            "lineageTag": "2d423099-3dcd-5ac2-9b19-b67db38c3add",
+            "isHidden": true
+          },
+          {
+            "name": "Reported low",
+            "dataType": "double",
+            "sourceColumn": "Reported low",
+            "summarizeBy": "none",
+            "lineageTag": "a417ae90-0204-5173-bddf-4787283d5683",
+            "isHidden": true
+          },
+          {
+            "name": "Reported high",
+            "dataType": "double",
+            "sourceColumn": "Reported high",
+            "summarizeBy": "none",
+            "lineageTag": "6e3939b1-ac57-50c8-b126-f0b54eb1f2ae",
+            "isHidden": true
+          },
+          {
+            "name": "Reported rate",
+            "dataType": "double",
+            "sourceColumn": "Reported rate",
+            "summarizeBy": "none",
+            "lineageTag": "3d74d932-af1e-5f48-b569-43b2651402bd",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Observation",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Payload = Binary.FromText(\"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\", BinaryEncoding.Base64),",
+                "    Rows = Json.Document(Binary.Decompress(Payload, Compression.GZip)),",
+                "    Data = Table.FromRows(Rows, {\"Point key\", \"Release key\", \"Month key\", \"Sector key\", \"Basis key\", \"Level\", \"Observed state\", \"Estimate flag\", \"Source file\", \"Source sheet\", \"Source cell\", \"Reported low\", \"Reported high\", \"Reported rate\"})",
+                "in",
+                "    Table.TransformColumnTypes(Data, {{\"Point key\", type text}, {\"Release key\", type text}, {\"Month key\", type text}, {\"Sector key\", type text}, {\"Basis key\", type text}, {\"Level\", Int64.Type}, {\"Observed state\", type text}, {\"Estimate flag\", type text}, {\"Source file\", type text}, {\"Source sheet\", type text}, {\"Source cell\", type text}, {\"Reported low\", type number}, {\"Reported high\", type number}, {\"Reported rate\", type number}}, \"en-US\")"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Release vintage",
+            "expression": [
+              "MAX('Release'[Vintage])"
+            ],
+            "lineageTag": "a7b3bfb7-022d-50de-b1dd-3989b36c52f6",
+            "description": "Latest selected Census release, in ISO date order."
+          },
+          {
+            "name": "Report month start",
+            "expression": [
+              "VAR Vintage = [Release vintage]",
+              "RETURN",
+              "    IF(",
+              "        ISCROSSFILTERED('Period'),",
+              "        MAX('Period'[Month start]),",
+              "        CALCULATE(MAX('Release'[Latest month start]), 'Release'[Vintage] = Vintage)",
+              "    )"
+            ],
+            "lineageTag": "aacfe08c-a947-5b25-abbb-19e0e4ed9c92",
+            "isHidden": true
+          },
+          {
+            "name": "Selected month",
+            "expression": [
+              "FORMAT([Report month start], \"yyyy-MM\")"
+            ],
+            "lineageTag": "d9298d28-162f-5a52-a0ef-e4b6bdd47c6d",
+            "description": "Latest selected month, or the final observation month in the selected release."
+          },
+          {
+            "name": "Report sector",
+            "expression": [
+              "IF(",
+              "    ISCROSSFILTERED('Sector'),",
+              "    SELECTEDVALUE('Sector'[Sector ID]),",
+              "    \"total\"",
+              ")"
+            ],
+            "lineageTag": "97c8a411-4e33-5726-adae-254297bd5c75",
+            "isHidden": true
+          },
+          {
+            "name": "Report basis",
+            "expression": [
+              "IF(",
+              "    ISCROSSFILTERED('Adjustment'),",
+              "    SELECTEDVALUE('Adjustment'[Basis]),",
+              "    \"SA\"",
+              ")"
+            ],
+            "lineageTag": "69671541-648e-5fcb-bd19-f328d8272ba3",
+            "isHidden": true
+          },
+          {
+            "name": "Selection key",
+            "expression": [
+              "[Release vintage] & \"|\" & [Selected month] & \"|\" & [Report sector] & \"|\" & [Report basis]"
+            ],
+            "lineageTag": "ebbfe8ce-955b-55b9-9fdc-4d7d595da17e",
+            "isHidden": true
+          },
+          {
+            "name": "Sales USD M",
+            "expression": [
+              "VAR PointKey = [Selection key]",
+              "RETURN",
+              "    CALCULATE(",
+              "        SELECTEDVALUE('Observation'[Level]),",
+              "        REMOVEFILTERS('Observation'),",
+              "        'Observation'[Point key] = PointKey",
+              "    )"
+            ],
+            "lineageTag": "f6bf8bb7-617d-5c3c-9839-d6730e971187",
+            "formatString": "#,##0;(#,##0);0",
+            "description": "Published monthly nominal sales in USD millions. The national figure uses the official total row."
+          },
+          {
+            "name": "Workbook",
+            "expression": [
+              "VAR PointKey = [Selection key]",
+              "RETURN",
+              "    CALCULATE(",
+              "        SELECTEDVALUE('Observation'[Source file]),",
+              "        REMOVEFILTERS('Observation'),",
+              "        'Observation'[Point key] = PointKey",
+              "    )"
+            ],
+            "lineageTag": "cce8b9c4-3a03-55d4-9150-d5000838f894",
+            "description": "Filename of the archived Census workbook for the selected level."
+          },
+          {
+            "name": "Sheet",
+            "expression": [
+              "VAR PointKey = [Selection key]",
+              "RETURN",
+              "    CALCULATE(",
+              "        SELECTEDVALUE('Observation'[Source sheet]),",
+              "        REMOVEFILTERS('Observation'),",
+              "        'Observation'[Point key] = PointKey",
+              "    )"
+            ],
+            "lineageTag": "94b91b7e-8582-5ec2-a44f-c234427fee5b",
+            "description": "Worksheet containing the selected estimate."
+          },
+          {
+            "name": "Cell",
+            "expression": [
+              "VAR PointKey = [Selection key]",
+              "RETURN",
+              "    CALCULATE(",
+              "        SELECTEDVALUE('Observation'[Source cell]),",
+              "        REMOVEFILTERS('Observation'),",
+              "        'Observation'[Point key] = PointKey",
+              "    )"
+            ],
+            "lineageTag": "88795d78-ee92-544f-b4da-f6dd10310195",
+            "description": "Excel cell address containing the selected estimate."
+          },
+          {
+            "name": "Estimate status",
+            "expression": [
+              "VAR PointKey = [Selection key]",
+              "RETURN",
+              "    CALCULATE(",
+              "        SELECTEDVALUE('Observation'[Estimate flag]),",
+              "        REMOVEFILTERS('Observation'),",
+              "        'Observation'[Point key] = PointKey",
+              "    )"
+            ],
+            "lineageTag": "e8602793-3f8d-593c-9506-fa1146dcdf04",
+            "description": "Census publication status for this release and observation."
+          },
+          {
+            "name": "Observation status",
+            "expression": [
+              "VAR PointKey = [Selection key]",
+              "RETURN",
+              "    COALESCE(CALCULATE(",
+              "        SELECTEDVALUE('Observation'[Observed state]),",
+              "        REMOVEFILTERS('Observation'),",
+              "        'Observation'[Point key] = PointKey",
+              "    ), \"No observation\")"
+            ],
+            "lineageTag": "3bcb8c7c-f9d5-55de-829f-45960cef1afe",
+            "description": "Source availability of the selected observation."
+          },
+          {
+            "name": "MoM lower 90%",
+            "expression": [
+              "VAR PointKey = [Selection key]",
+              "RETURN",
+              "    CALCULATE(",
+              "        SELECTEDVALUE('Observation'[Reported low]),",
+              "        REMOVEFILTERS('Observation'),",
+              "        'Observation'[Point key] = PointKey",
+              "    )"
+            ],
+            "lineageTag": "ba561cf8-0b78-5852-a426-0b7dcd8b238f",
+            "formatString": "0.0%;(0.0%);0.0%",
+            "description": "Published lower endpoint of the headline 90% sampling interval."
+          },
+          {
+            "name": "MoM upper 90%",
+            "expression": [
+              "VAR PointKey = [Selection key]",
+              "RETURN",
+              "    CALCULATE(",
+              "        SELECTEDVALUE('Observation'[Reported high]),",
+              "        REMOVEFILTERS('Observation'),",
+              "        'Observation'[Point key] = PointKey",
+              "    )"
+            ],
+            "lineageTag": "961fd028-8e63-5209-8633-a6c207833b84",
+            "formatString": "0.0%;(0.0%);0.0%",
+            "description": "Published upper endpoint of the headline 90% sampling interval."
+          },
+          {
+            "name": "Published MoM %",
+            "expression": [
+              "VAR PointKey = [Selection key]",
+              "RETURN",
+              "    CALCULATE(",
+              "        SELECTEDVALUE('Observation'[Reported rate]),",
+              "        REMOVEFILTERS('Observation'),",
+              "        'Observation'[Point key] = PointKey",
+              "    )"
+            ],
+            "lineageTag": "a76b36d6-650a-516b-a767-eebc63ddd495",
+            "formatString": "0.0%;(0.0%);0.0%",
+            "description": "Reported rate at the center of the published headline sampling interval."
+          },
+          {
+            "name": "Previous month USD M",
+            "expression": [
+              "VAR ComparisonMonth = EDATE([Report month start], -1)",
+              "RETURN",
+              "    CALCULATE(",
+              "        [Sales USD M],",
+              "        REMOVEFILTERS('Period'),",
+              "        'Period'[Month start] = ComparisonMonth",
+              "    )"
+            ],
+            "lineageTag": "138693e1-1c5c-5d11-b038-8d890b4498b4",
+            "formatString": "#,##0;(#,##0);0"
+          },
+          {
+            "name": "Previous year USD M",
+            "expression": [
+              "VAR ComparisonMonth = EDATE([Report month start], -12)",
+              "RETURN",
+              "    CALCULATE(",
+              "        [Sales USD M],",
+              "        REMOVEFILTERS('Period'),",
+              "        'Period'[Month start] = ComparisonMonth",
+              "    )"
+            ],
+            "lineageTag": "50f4ac81-3478-5292-9210-4ecccd74529d",
+            "formatString": "#,##0;(#,##0);0"
+          },
+          {
+            "name": "MoM change USD M",
+            "expression": [
+              "VAR CurrentAmount = [Sales USD M]",
+              "VAR PriorAmount = [Previous month USD M]",
+              "RETURN",
+              "    IF(NOT ISBLANK(CurrentAmount) && NOT ISBLANK(PriorAmount), CurrentAmount - PriorAmount)"
+            ],
+            "lineageTag": "95db7889-b6a2-5875-8b70-fc09fdf9ec11",
+            "formatString": "#,##0;(#,##0);0"
+          },
+          {
+            "name": "MoM change %",
+            "expression": [
+              "DIVIDE([MoM change USD M], [Previous month USD M])"
+            ],
+            "lineageTag": "3d2652bc-5ba2-5201-bf08-c647dce7d753",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "YoY change USD M",
+            "expression": [
+              "VAR CurrentAmount = [Sales USD M]",
+              "VAR PriorAmount = [Previous year USD M]",
+              "RETURN",
+              "    IF(NOT ISBLANK(CurrentAmount) && NOT ISBLANK(PriorAmount), CurrentAmount - PriorAmount)"
+            ],
+            "lineageTag": "490aaab8-182a-5f65-b774-b6bee23725ed",
+            "formatString": "#,##0;(#,##0);0"
+          },
+          {
+            "name": "YoY change %",
+            "expression": [
+              "DIVIDE([YoY change USD M], [Previous year USD M])"
+            ],
+            "lineageTag": "668da936-1777-5432-b346-ceaa0636657a",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "MoM contribution pp",
+            "expression": [
+              "VAR PriorMarket = CALCULATE([Previous month USD M], REMOVEFILTERS('Sector'), 'Sector'[Sector ID] = \"total\")",
+              "RETURN",
+              "    IF(SELECTEDVALUE('Sector'[Series type]) = \"Sector\", DIVIDE([MoM change USD M], PriorMarket) * 100)"
+            ],
+            "lineageTag": "1e3dde28-ba31-5e3e-b9f0-fb55178de975",
+            "formatString": "0.000\" pp\";(0.000\" pp\");0.000\" pp\"",
+            "description": "Sector change divided by prior national sales, in percentage points."
+          },
+          {
+            "name": "Rounding residual USD M",
+            "expression": [
+              "VAR MarketChange = CALCULATE([MoM change USD M], REMOVEFILTERS('Sector'), 'Sector'[Sector ID] = \"total\")",
+              "VAR SectorChanges =",
+              "    CALCULATETABLE(",
+              "        ADDCOLUMNS(VALUES('Sector'[Sector ID]), \"@Change\", [MoM change USD M]),",
+              "        REMOVEFILTERS('Sector'),",
+              "        'Sector'[Series type] = \"Sector\"",
+              "    )",
+              "RETURN",
+              "    IF(",
+              "        NOT ISBLANK(MarketChange) && COUNTROWS(FILTER(SectorChanges, ISBLANK([@Change]))) = 0,",
+              "        MarketChange - SUMX(SectorChanges, [@Change])",
+              "    )"
+            ],
+            "lineageTag": "21724a47-0cfb-5275-8a49-7e30cb61b1df",
+            "formatString": "#,##0;(#,##0);0",
+            "description": "National monthly change less the sum of the 13 disjoint sector changes."
+          },
+          {
+            "name": "Sampling interpretation",
+            "expression": [
+              "VAR LowerBound = [MoM lower 90%]",
+              "VAR UpperBound = [MoM upper 90%]",
+              "RETURN",
+              "    SWITCH(",
+              "        TRUE(),",
+              "        [Observation status] = \"No observation\", BLANK(),",
+              "        ISBLANK(LowerBound) || ISBLANK(UpperBound), \"Not supplied\",",
+              "        LowerBound <= 0 && UpperBound >= 0, \"Includes zero\",",
+              "        \"Excludes zero\"",
+              "    )"
+            ],
+            "lineageTag": "9a8e074c-03b2-550e-ba0c-f97c71c13b72",
+            "description": "Whether the published monthly sampling interval includes zero."
+          },
+          {
+            "name": "Previous vintage USD M",
+            "expression": [
+              "VAR Vintage = [Release vintage]",
+              "VAR ThisMonth = [Report month start]",
+              "VAR OlderVintage = MAXX(FILTER(ALL('Release'), 'Release'[Vintage] < Vintage), 'Release'[Vintage])",
+              "RETURN",
+              "    IF(",
+              "        NOT ISBLANK(OlderVintage),",
+              "        CALCULATE(",
+              "            [Sales USD M],",
+              "            REMOVEFILTERS('Release'),",
+              "            REMOVEFILTERS('Period'),",
+              "            'Release'[Vintage] = OlderVintage,",
+              "            'Period'[Month start] = ThisMonth",
+              "        )",
+              "    )"
+            ],
+            "lineageTag": "bcdbbaec-8673-5a8f-bc28-35567b1e9022",
+            "formatString": "#,##0;(#,##0);0",
+            "description": "Same observed month, sector and basis in the immediately preceding available release."
+          },
+          {
+            "name": "Revision USD M",
+            "expression": [
+              "VAR PriorAmount = [Previous vintage USD M]",
+              "VAR CurrentAmount = [Sales USD M]",
+              "RETURN",
+              "    IF(NOT ISBLANK(PriorAmount) && NOT ISBLANK(CurrentAmount), CurrentAmount - PriorAmount)"
+            ],
+            "lineageTag": "045c3912-676f-566f-be34-c8f5b6d1512b",
+            "formatString": "#,##0;(#,##0);0",
+            "description": "Current release level less its prior release estimate. Missing overlap stays blank."
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "71954ccc-211b-564e-8546-6e0666c38309",
+        "fromTable": "Observation",
+        "fromColumn": "Month key",
+        "toTable": "Period",
+        "toColumn": "Month"
+      },
+      {
+        "name": "f3f7af9a-cbea-52de-a9db-da08cc115153",
+        "fromTable": "Observation",
+        "fromColumn": "Basis key",
+        "toTable": "Adjustment",
+        "toColumn": "Basis"
+      },
+      {
+        "name": "4f5967bc-4514-5075-8536-3ca64d9733bb",
+        "fromTable": "Observation",
+        "fromColumn": "Sector key",
+        "toTable": "Sector",
+        "toColumn": "Sector ID"
+      },
+      {
+        "name": "88e41b28-bd0d-5513-bfe1-4aa4cbfe275a",
+        "fromTable": "Observation",
+        "fromColumn": "Release key",
+        "toTable": "Release",
+        "toColumn": "Vintage"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

@@ -15,6 +15,10 @@ node_modules/
 !.env.example
 *.tar.gz
 *.zip
+!dist/downloads/RevenueLens-Power-BI.zip
+**/.pbi/
+**/~$*
+powerbi/*.pbix
 # Keep generated report JSON, small CSVs, provenance and validation artifacts.
 # The full BI fact extract is reproducible locally and exceeds common Git limits.
 artifacts/FactInvoiceLine.csv

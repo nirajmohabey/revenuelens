@@ -20,7 +20,7 @@ Anonymous customers limit behavioral coverage. First observed purchasing is not 
 
 ## Power BI and PostgreSQL
 
-The release does not claim a tested `.pbix`, a deployed PostgreSQL warehouse, a randomized campaign, or a live retailer integration. The [Power BI guide](POWER_BI.md) is an optional historical-lab integration path, not a completed desktop report. Native USD market exports and historical GBP invoice exports have different units and grains.
+The [Power BI Desktop report](../powerbi/README.md) covers the U.S. market and uses native USD estimates. The [invoice-lab import guide](POWER_BI.md) describes a separate historical GBP dataset at invoice-line grain. Warehouse deployment, randomized campaigns and live retailer integration are outside this release.
 
 Move to PostgreSQL when shared ingestion, concurrent analysts, access-controlled views, or scheduled refresh justifies a managed database. Preserve provenance, exact numeric types, dispositions, and snapshot versioning. SQLite tests do not establish PostgreSQL behavior; the deployed database and actual serving roles require their own verification.
 

@@ -1,8 +1,8 @@
-# Optional Power BI integration
+# Optional Power BI integration for the historical invoice lab
 
 This guide describes the **historical invoice lab**. Its fact-table CSV, customer cohorts, and GBP-to-USD presentation measures do not apply to the primary current US report. The current report's `artifacts/market_*` exports retain native USD-million levels; import their documented month/category/basis/vintage grain and use no FX conversion. Keep SA and NSA as separate series and retain the national bridge residual. See [MARKET_METRICS.md](MARKET_METRICS.md).
 
-The shipped interface is the browser application. No `.pbix` is included or claimed as tested. Power BI Desktop can be added as a second presentation layer over the same validated snapshot; these are integration instructions, not a completed report.
+For the U.S. Census dashboard and its downloadable Power BI file, see the [RevenueLens Power BI report](../powerbi/README.md). The following import recipe uses the historical invoice data.
 
 The browser report uses **USD constant currency** for presentation. All pipeline-produced import tables retain **source GBP**. Keep the GBP base measures below, then add the separate USD reporting measures in this guide. Merely changing a currency format from GBP to USD does not convert an amount.
 
