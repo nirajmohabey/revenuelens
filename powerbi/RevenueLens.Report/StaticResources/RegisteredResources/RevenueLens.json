@@ -1,0 +1,31 @@
+{
+  "name": "RevenueLens",
+  "dataColors": [
+    "#0B736C",
+    "#4772A4",
+    "#CE8555",
+    "#62588C",
+    "#63958A",
+    "#A37280"
+  ],
+  "foreground": "#19363E",
+  "background": "#FFFFFF",
+  "tableAccent": "#0B736C",
+  "good": "#116C55",
+  "neutral": "#6D6551",
+  "bad": "#AA4D44",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#19363E"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#47636B"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#19363E"
+    }
+  }
+}

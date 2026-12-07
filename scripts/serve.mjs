@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const root = await realpath(resolve(project, 'dist'));
 const args = process.argv.slice(2);
+const host = process.env.REVENUELENS_BIND_ADDRESS || '127.0.0.1';
 let port = 4317;
 for (let i = 0; i < args.length; i += 1) {
   if (args[i] !== '--port' || !args[i + 1]) throw new Error('Usage: npm run serve -- --port 4317');
@@ -19,7 +20,8 @@ const types = {
   '.json': 'application/json; charset=utf-8', '.csv': 'text/csv; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.pdf': 'application/pdf',
-  '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8'
+  '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8',
+  '.pbix': 'application/octet-stream', '.zip': 'application/zip'
 };
 function isInside(path) { return path === root || path.startsWith(root + sep); }
 function finish(response, status, text, method) {
@@ -61,5 +63,5 @@ const server = createServer(async (request, response) => {
   }
 });
 server.on('error', (error) => { console.error(`Preview failed: ${error.message}`); process.exitCode = 1; });
-server.listen(port, '127.0.0.1', () => console.log(`RevenueLens Local: http://127.0.0.1:${port}`));
+server.listen(port, host, () => console.log(`RevenueLens Local: http://${host}:${port}`));
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => process.exit(0)));

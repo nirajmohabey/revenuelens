@@ -1,0 +1,62 @@
+// Run together in Desktop DAX Query View after refreshing the model.
+// Compare the two published vintages and the unchanged observation/basis selected in each row.
+EVALUATE
+UNION(
+    ROW(
+        "Check", "Latest national SA total and workbook cell",
+        "Pass", [Selected month] = "2026-10" && [Sales USD M] = 748220
+            && [Workbook] = "marts_current.xlsx" && [Sheet] = "Table 1." && [Cell] = "J12"
+    ),
+    ROW(
+        "Check", "Same-vintage prior month and prior year",
+        "Pass", [Previous month USD M] = 746637 && [Previous year USD M] = 700427
+            && [MoM change USD M] = 1583 && [YoY change USD M] = 47793
+    ),
+    ROW(
+        "Check", "Headline sampling interval crosses zero",
+        "Pass", ABS([Published MoM %] - 0.002) < 1e-10
+            && ABS([MoM lower 90%] + 0.002) < 1e-10
+            && ABS([MoM upper 90%] - 0.006) < 1e-10
+            && [Sampling interpretation] = "Includes zero"
+    ),
+    CALCULATETABLE(
+        ROW("Check", "Unadjusted sales and margin availability",
+            "Pass", [Sales USD M] = 761378 && ISBLANK([MoM lower 90%])
+                && [Sampling interpretation] = "Not supplied"),
+        'Adjustment'[Basis] = "NSA"
+    ),
+    CALCULATETABLE(
+        ROW("Check", "Nonstore sector contribution to the national monthly change",
+            "Pass", [Sales USD M] = 128232 && [MoM change USD M] = 1571
+                && ABS([MoM contribution pp] - 100.0 * 1571 / 746637) < 1e-10),
+        'Sector'[Sector ID] = "454"
+    ),
+    ROW(
+        "Check", "13 sector deltas plus rounding residual match national change",
+        "Pass", CALCULATE(
+            SUMX(VALUES('Sector'[Sector ID]), [MoM change USD M]),
+            'Sector'[Series type] = "Sector"
+        ) + [Rounding residual USD M] = [MoM change USD M]
+    ),
+    CALCULATETABLE(
+        ROW("Check", "Revised September level versus its earlier advance estimate",
+            "Pass", [Sales USD M] = 746637 && [Estimate status] = "preliminary"
+                && [Cell] = "K12" && [Previous vintage USD M] = 745021 && [Revision USD M] = 1616),
+        'Period'[Month] = "2026-09"
+    ),
+    CALCULATETABLE(
+        ROW("Check", "Earlier release uses its own latest month and comparisons",
+            "Pass", [Selected month] = "2026-09" && [Sales USD M] = 745021
+                && [Estimate status] = "advance" && [Previous month USD M] = 739322
+                && [Previous year USD M] = 700948 && [Workbook] = "rs2609.xlsx"),
+        'Release'[Vintage] = "2026-10-15"
+    ),
+    CALCULATETABLE(
+        ROW("Check", "Missing archive observation stays blank",
+            "Pass", ISBLANK([Sales USD M]) && ISBLANK([MoM change USD M])
+                && ISBLANK([MoM change %]) && [Observation status] = "No observation"),
+        'Release'[Vintage] = "2026-10-15",
+        'Period'[Month] = "2026-10"
+    )
+)
+ORDER BY [Check]

@@ -1,0 +1,70 @@
+{
+  "verifiedAt": "2026-12-07T05:25:53.4805094Z",
+  "application": "Power BI Desktop 2.160.1233.0 for Windows",
+  "dataSource": "Bundled official Census releases published 2026-10-15 and 2026-11-17",
+  "verification": [
+    "Extracted editable ZIP to a new folder, opened PBIP, selected Refresh and ran Reconcile.dax.",
+    "Saved the imported PBIX and reopened the exact downloadable file in a new Desktop process. Reconcile.dax passed without another refresh.",
+    "Inspected the three native PDF pages. The sector table contains the national total and all thirteen sector rows. Source detail shows the September revision."
+  ],
+  "query": "powerbi/RevenueLens.SemanticModel/DAXQueries/Reconcile.dax",
+  "snapshot": {
+    "Observations": 1428,
+    "Months": 46,
+    "Series": 14,
+    "Releases": 2,
+    "Latest month": "2026-10",
+    "Sales USD M": 748220,
+    "MoM change USD M": 1583,
+    "Reported rate": 0.002,
+    "Sampling lower bound": -0.002,
+    "Sampling upper bound": 0.006,
+    "Workbook": "marts_current.xlsx",
+    "Sheet": "Table 1.",
+    "Cell": "J12",
+    "September revision USD M": 1616
+  },
+  "checks": [
+    {
+      "check": "13 sector deltas plus rounding residual match national change",
+      "passed": true
+    },
+    {
+      "check": "Earlier release uses its own latest month and comparisons",
+      "passed": true
+    },
+    {
+      "check": "Headline sampling interval crosses zero",
+      "passed": true
+    },
+    {
+      "check": "Latest national SA total and workbook cell",
+      "passed": true
+    },
+    {
+      "check": "Missing archive observation stays blank",
+      "passed": true
+    },
+    {
+      "check": "Nonstore sector contribution to the national monthly change",
+      "passed": true
+    },
+    {
+      "check": "Revised September level versus its earlier advance estimate",
+      "passed": true
+    },
+    {
+      "check": "Same-vintage prior month and prior year",
+      "passed": true
+    },
+    {
+      "check": "Unadjusted sales and margin availability",
+      "passed": true
+    }
+  ],
+  "sha256": {
+    "RevenueLens-Power-BI.zip": "6f5cca25927a7982dd0740edc7eb8839bac9350df9f156e1c8a9d21e3cef954a",
+    "RevenueLens-report.pdf": "28f9444d02a45ad72857e46498b4018e126778d7b618fe0bd5846143e2046db1",
+    "RevenueLens.pbix": "57b358f89bd23b5fcbb6a2a2f093a1bb7ba65f37bd0d135e73028e51a272a66d"
+  }
+}

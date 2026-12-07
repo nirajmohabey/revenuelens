@@ -1,0 +1,4 @@
+# The source lock fingerprints the original bytes, including the Census files' mixed line endings.
+data/snapshots/market/** binary
+dist/downloads/* binary
+powerbi/** text=auto eol=lf
