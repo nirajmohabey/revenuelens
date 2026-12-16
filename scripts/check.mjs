@@ -23,7 +23,7 @@ for (const path of sources) {
   const result = spawnSync(process.execPath, ['--check', path], { stdio: 'inherit' });
   assert.equal(result.status, 0, `JavaScript syntax failed: ${path}`);
 }
-for (const name of ['index.html', 'market.js', 'market-model.mjs', 'lab.html', 'styles.css', 'app.js', 'model.mjs']) {
+for (const name of ['index.html', 'market.js', 'market-model.mjs', 'lab.html', 'styles.css', 'app.js', 'model.mjs', 'demo-metrics.mjs']) {
   assert.ok((await stat(join(root, 'dist', name))).isFile(), `Missing built ${name}; run npm run build`);
 }
 const report = JSON.parse(await readFile(join(root, 'dist/data/dashboard.json'), 'utf8'));

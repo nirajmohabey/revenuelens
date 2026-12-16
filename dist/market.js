@@ -65,7 +65,7 @@ function render(){
       <div class="page-heading"><div><p class="eyebrow">US retail intelligence</p><h1>${titles[state.view]}</h1><p class="page-subtitle">${subtitles[state.view]}</p></div><div class="heading-buttons">${state.view==='memo'?`<button class="button" data-action="pdf" aria-label="Download brief PDF">${icon('download')}<span>Download PDF</span></button>`:''}<button class="button" data-action="dictionary" aria-label="Metric dictionary">${icon('book')}<span>Metric dictionary</span></button><button class="button primary" data-action="${state.view==='trust'?'audit':state.view==='memo'?'print':'export'}" aria-label="${state.view==='trust'?'Download source audit':state.view==='memo'?'Print decision brief':'Export current evidence'}">${icon(state.view==='memo'?'print':'download')}<span>${state.view==='trust'?'Download audit':state.view==='memo'?'Print brief':'Export evidence'}</span></button></div></div>
       ${state.view === 'overview' ? `<section class="desktop-report" aria-label="Power BI report">
         <div><h2>RevenueLens in Power BI</h2><p>Explore market trends, sector contributions and Census revisions in the free Windows desktop app.</p></div>
-        <div class="desktop-report-actions"><a href="./downloads/RevenueLens-report.pdf">Preview the report</a><a class="button primary" href="./downloads/RevenueLens.pbix" download="RevenueLens.pbix">${icon('download')} Download Power BI report</a></div>
+        <div class="desktop-report-actions"><a data-action="powerbi_preview" href="./downloads/RevenueLens-report.pdf">Preview the report</a><a class="button primary" data-action="powerbi_download" href="./downloads/RevenueLens.pbix" download="RevenueLens.pbix">${icon('download')} Download Power BI report</a></div>
       </section>` : ''}
       <div class="filters">
         ${state.view!=='trust'?`<label class="filter">${icon('calendar')}<span class="visually-hidden">Observation month</span><select id="market-month">${report.periods.map(m=>`<option value="${m}" ${m===state.month?'selected':''}>${dateLabel(m,true)}</option>`).join('')}</select></label>`:'<span class="chip blue">Frozen release audit</span>'}
@@ -239,6 +239,7 @@ async function boot(){
     if(category(query.get('sector')))state.category=query.get('sector');
     if(['sa','nsa'].includes(query.get('basis')))state.basis=query.get('basis');
     render();
+    import('./demo-metrics.mjs').then(m=>m.startDemoMetrics('market')).catch(()=>{});
   }catch(error){app.innerHTML=`<main class="error-state"><p class="eyebrow">RevenueLens · US retail</p><h1>The current US snapshot is not available yet.</h1><p>${e(error.message)}</p><p>Build the official current-data snapshot with <span class="mono">python -m pipeline.market build</span>, then serve the report over HTTP.</p><button class="button primary" id="retry-market">Retry current snapshot</button></main>`;document.querySelector('#retry-market').addEventListener('click',boot);}
 }
 boot();
