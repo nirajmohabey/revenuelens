@@ -22,7 +22,11 @@ export function startDemoMetrics(report) {
   } catch { return; }
 
   const frame = document.createElement('iframe');
-  frame.hidden = true;
+  // A zero-height frame triggers GA's scroll threshold on load, before anyone scrolls.
+  frame.width = frame.height = '1';
+  frame.style.cssText = 'position:fixed;top:0;left:0;border:0;visibility:hidden;pointer-events:none';
+  frame.tabIndex = -1;
+  frame.ariaHidden = 'true';
   frame.title = 'Anonymous demo statistics';
   frame.referrerPolicy = 'no-referrer';
   frame.src = receiver + '/demo-metrics.html';
