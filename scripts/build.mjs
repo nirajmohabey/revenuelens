@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = join(root, 'web');
 const destination = join(root, 'dist');
-const required = ['index.html', 'market.js', 'market-model.mjs', 'lab.html', 'styles.css', 'app.js', 'model.mjs'];
+const required = ['index.html', 'market.js', 'market-model.mjs', 'lab.html', 'styles.css', 'app.js', 'model.mjs', 'demo-metrics.mjs'];
 for (const file of required) {
   const entry = await stat(join(source, file));
   if (!entry.isFile()) throw new Error(`Missing web source: ${file}`);
