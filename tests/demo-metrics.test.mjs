@@ -19,6 +19,7 @@ test('demo metrics respect exclusions and queue only approved actions after a si
   globalThis.document = {
     referrer:receiver + '/?private=example',
     createElement:() => ({
+      style:{},
       addEventListener(type, fn) { handlers[type] = fn; },
       contentWindow:{postMessage(message, target) { assert.equal(target, receiver); messages.push(message); }}
     }),
@@ -41,6 +42,9 @@ test('demo metrics respect exclusions and queue only approved actions after a si
   assert.equal(frames.length, 1);
   assert.equal(frames[0].src, receiver + '/demo-metrics.html');
   assert.equal(frames[0].referrerPolicy, 'no-referrer');
+  assert.equal(frames[0].height, '1');
+  assert.match(frames[0].style.cssText, /visibility:hidden/);
+  assert.equal(frames[0].tabIndex, -1);
   const click = dataset => handlers.click({target:{closest:()=>({dataset})}});
   click({page:'cohorts'});
   click({action:'unknown'});
