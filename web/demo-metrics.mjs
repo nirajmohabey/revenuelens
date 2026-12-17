@@ -39,7 +39,8 @@ export function startDemoMetrics(report) {
     else if (pending.length < 20) pending.push(action);
   }
   frame.addEventListener('load', () => {
-    post({type:'open', report, clientId, fromPortfolio:document.referrer.startsWith(receiver + '/')});
+    post({type:'open', report, clientId, fromPortfolio:document.referrer.startsWith(receiver + '/'),
+      internal:document.referrer.startsWith(location.origin + '/')});
     ready = true;
     pending.splice(0).forEach(record);
   }, {once:true});

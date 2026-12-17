@@ -52,6 +52,6 @@ test('demo metrics respect exclusions and queue only approved actions after a si
   handlers.load();
   click({invoice:'private invoice number'});
   handlers.change({target:{id:'country-filter', value:'private value'}});
-  assert.deepEqual(messages.shift(), {channel:'portfolio-demo-v1', type:'open', clientId, report:'lab', fromPortfolio:true});
+  assert.deepEqual(messages.shift(), {channel:'portfolio-demo-v1', type:'open', clientId, report:'lab', fromPortfolio:true, internal:false});
   assert.deepEqual(messages, ['cohorts','invoice','filter'].map(action=>({channel:'portfolio-demo-v1',type:'action',action})));
 });
