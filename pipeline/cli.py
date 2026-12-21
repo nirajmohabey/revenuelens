@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import calendar
 from collections import Counter, defaultdict
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation, localcontext
 import hashlib
@@ -21,8 +22,10 @@ import platform
 import sqlite3
 import sys
 import time
-import urllib.request
-import zipfile
+
+from .csv_export import spreadsheet_row, write_dicts
+from .sources import source_lock, stage_snapshot, verify_workbook
+from .limits import FILE_SIZE, limit_ingest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCALE = 10_000
@@ -124,35 +127,20 @@ def connect(path=None):
     con.execute('PRAGMA journal_mode=WAL')
     con.execute('PRAGMA synchronous=NORMAL')
     con.execute('PRAGMA cache_size=-96000')
+    page_size = con.execute('PRAGMA page_size').fetchone()[0]
+    con.execute(f'PRAGMA max_page_count={FILE_SIZE // page_size}')
     con.executescript((ROOT / 'sql/00_schema.sql').read_text(encoding='utf-8'))
     return con
 
 
 def download():
-    raw = ROOT / 'data/raw'
-    raw.mkdir(parents=True, exist_ok=True)
-    archive = raw / 'online-retail-ii.zip'
-    workbook = raw / 'online_retail_II.xlsx'
-    if not archive.exists():
-        request = urllib.request.Request(SOURCE_URL, headers={'User-Agent': 'RevenueLens/1.0 educational analysis'})
-        tmp = archive.with_suffix('.download')
-        with urllib.request.urlopen(request, timeout=120) as response, tmp.open('wb') as stream:
-            while chunk := response.read(1024 * 1024):
-                stream.write(chunk)
-        tmp.replace(archive)
-    with zipfile.ZipFile(archive) as z:
-        matches = [n for n in z.namelist() if Path(n).name == 'online_retail_II.xlsx']
-        if len(matches) != 1:
-            raise ValueError('Expected one official workbook in UCI archive')
-        if not workbook.exists():
-            with z.open(matches[0]) as src, workbook.open('wb') as dst:
-                while chunk := src.read(1024 * 1024):
-                    dst.write(chunk)
+    lock = source_lock(ROOT)
+    workbook = stage_snapshot(ROOT / 'data/raw', SOURCE_URL, lock)
     manifest = {'dataset': 'Online Retail II', 'creator': 'Daqing Chen',
                 'sourceUrl': SOURCE_URL, 'datasetUrl': DATASET_URL,
                 'doi': '10.24432/C5CG6D', 'license': 'CC BY 4.0',
-                'retrievedAt': now(), 'archiveSha256': digest(archive),
-                'workbookSha256': digest(workbook), 'workbookBytes': workbook.stat().st_size}
+                'retrievedAt': now(), 'archiveSha256': lock['archiveSha256'],
+                'workbookSha256': lock['workbookSha256'], 'workbookBytes': lock['workbookBytes']}
     existing = ROOT / 'data/manifest.json'
     if existing.exists():
         previous = json.loads(existing.read_text(encoding='utf-8'))
@@ -168,7 +156,9 @@ def import_workbook(con, workbook=None):
     workbook = Path(workbook or ROOT / 'data/raw/online_retail_II.xlsx')
     if not workbook.exists():
         raise FileNotFoundError('Run python -m pipeline.cli download first.')
-    sha = digest(workbook)
+    lock = source_lock(ROOT)
+    verified = verify_workbook(workbook, lock)
+    sha = lock['workbookSha256']
     existing = con.execute('SELECT row_count,profile_json FROM dataset WHERE sha256=?', (sha,)).fetchone()
     if existing and existing['row_count'] > 0:
         saved = json.loads(existing['profile_json'])
@@ -177,7 +167,15 @@ def import_workbook(con, workbook=None):
         return saved
     if con.execute('SELECT COUNT(*) FROM dataset').fetchone()[0]:
         raise ValueError('This database is a frozen single snapshot. Use a new database for a changed workbook.')
-    wb = openpyxl.load_workbook(workbook, read_only=True, data_only=True)
+    with closing(openpyxl.load_workbook(verified, read_only=True, data_only=True, keep_links=False)) as wb, con:
+        profile = _import_verified(con, wb, sha)
+    write_json(ROOT / 'artifacts/profile.json', profile)
+    return profile
+
+
+def _import_verified(con, wb, sha):
+    if not 1 <= len(wb.worksheets) <= 2:
+        raise ValueError('Unexpected worksheet count')
     con.execute('INSERT INTO dataset(sha256,source_url,imported_at) VALUES (?,?,?)', (sha, SOURCE_URL, now()))
     profile = {'sha256': sha, 'sheets': [], 'rowCount': 0, 'numericMovementUnits': 0,
                'unparsedAmountRows': 0, 'sourceUrl': SOURCE_URL, 'unitScale': SCALE,
@@ -187,6 +185,8 @@ def import_workbook(con, workbook=None):
       invoice,stock,description,quantity,price_units,stamp,customer,country,amount_units,disposition,reason)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'''
     for sheet in wb:
+        if sheet.max_column != len(HEADERS) or not sheet.max_row or sheet.max_row > 600_001:
+            raise ValueError('Unexpected worksheet dimensions')
         rows = iter(sheet.values)
         headers = list(next(rows))
         if headers != HEADERS:
@@ -196,7 +196,9 @@ def import_workbook(con, workbook=None):
                   'priceMin': None, 'priceMax': None}
         batch = []
         for ordinal, values in enumerate(rows, 2):
-            values = tuple(values[:8])
+            if (ordinal > 600_001 or profile['rowCount'] >= 1_100_000 or len(values) != len(HEADERS)
+                    or any(isinstance(cell, str) and len(cell) > 4096 for cell in values)):
+                raise ValueError('Worksheet exceeds row, cell or text budget')
             typed = classify(values)
             original = [v.isoformat(sep=' ') if isinstance(v, datetime) else v for v in values]
             payload = json.dumps(dict(zip(HEADERS, original)), ensure_ascii=False, separators=(',', ':'), default=str)
@@ -233,9 +235,6 @@ def import_workbook(con, workbook=None):
     profile['cohortObservationCutoff'] = profile['snapshotEnd']
     con.execute('UPDATE dataset SET row_count=?,profile_json=? WHERE sha256=?',
                 (profile['rowCount'], json.dumps(profile), sha))
-    con.commit()
-    wb.close()
-    write_json(ROOT / 'artifacts/profile.json', profile)
     return profile
 
 
@@ -431,6 +430,8 @@ def export(con, profile=None):
     start = time.perf_counter()
     profile = profile or json.loads(con.execute('SELECT profile_json FROM dataset').fetchone()[0])
     require_current_rules(profile)
+    if profile['sha256'] != source_lock(ROOT)['workbookSha256']:
+        raise ValueError('Historical database does not match the reviewed workbook')
     cutoff = profile['completeThrough'][:7]
     monthly = {}
     for row in con.execute('SELECT * FROM mart_monthly'):
@@ -558,25 +559,21 @@ def export(con, profile=None):
     import csv
     for name, rows in [('monthly_metrics', dashboard['monthly']),
                        ('cohorts', [{'country': c, **{k: v for k, v in row.items() if k != 'cells'}} for c, values in dashboard['cohorts'].items() for row in values])]:
-        target = ROOT / 'artifacts' / (name + '.csv')
-        if rows:
-            with target.open('w', encoding='utf-8', newline='') as f:
-                writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-                writer.writeheader()
-                writer.writerows(rows)
-    # BI-friendly fact snapshot preserves grain and pseudonymous identifiers.
+        write_dicts(ROOT / 'artifacts' / (name + '.csv'), rows)
+    # Serialize the typed full export and sample together so negatives stay numeric.
     target = ROOT / 'artifacts/FactInvoiceLine.csv'
-    with target.open('w', encoding='utf-8', newline='') as f:
-        writer = csv.writer(f)
-        writer.writerow(['RawID','InvoiceKey','ProductKey','CustomerKey','Country','InvoiceDate','Month','Quantity','UnitPriceGBP','SignedAmount','LineClass','EligibleMerchandise','SourceSheet','SourceRow'])
-        for r in con.execute('''SELECT f.*,r.sheet,r.source_row FROM fact_invoice_line f JOIN raw_line r ON r.id=f.raw_id ORDER BY f.raw_id'''):
-            writer.writerow([r['raw_id'],r['invoice_key'],r['product_key'],pseudonym(r['customer_key']),r['country_key'],r['stamp'],r['month'],r['quantity'],str(Decimal(r['price_units'])/SCALE),str(Decimal(r['amount_units'])/SCALE),r['line_class'],'TRUE',r['sheet'],r['source_row']])
-    with target.open('r',encoding='utf-8',newline='') as src, (ROOT/'artifacts/invoice_line_sample.csv').open('w',encoding='utf-8',newline='') as dst:
-        reader, writer = csv.reader(src), csv.writer(dst)
-        for i,row in enumerate(reader):
+    sample = ROOT / 'artifacts/invoice_line_sample.csv'
+    with target.open('w', encoding='utf-8', newline='') as full, sample.open('w', encoding='utf-8', newline='') as small:
+        writer, preview = csv.writer(full), csv.writer(small)
+        headers = ['RawID','InvoiceKey','ProductKey','CustomerKey','Country','InvoiceDate','Month','Quantity','UnitPriceGBP','SignedAmount','LineClass','EligibleMerchandise','SourceSheet','SourceRow']
+        writer.writerow(spreadsheet_row(headers))
+        preview.writerow(spreadsheet_row(headers))
+        records = con.execute('''SELECT f.*,r.sheet,r.source_row FROM fact_invoice_line f JOIN raw_line r ON r.id=f.raw_id ORDER BY f.raw_id''')
+        for i, r in enumerate(records):
+            row = list(spreadsheet_row([r['raw_id'],r['invoice_key'],r['product_key'],pseudonym(r['customer_key']),r['country_key'],r['stamp'],r['month'],r['quantity'],Decimal(r['price_units'])/SCALE,Decimal(r['amount_units'])/SCALE,r['line_class'],'TRUE',r['sheet'],r['source_row']]))
             writer.writerow(row)
-            if i>=100:
-                break
+            if i < 100:
+                preview.writerow(row)
     manifest = {'generatedAt': now(), 'command': 'python -m pipeline.cli ' + (sys.argv[1] if len(sys.argv)>1 else 'export'), 'python': sys.version,
                 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version, 'sourceSha256': profile['sha256'],
                 'ruleVersion': RULE, 'ruleSha256': meta['ruleSha256'], 'unitScale': SCALE,
@@ -595,6 +592,7 @@ def validate(con, dashboard=None):
     checks = []
     def check(name, passed, detail=None):
         checks.append({'name': name, 'passed': bool(passed), 'detail': detail})
+    check('reviewed_source', profile['sha256'] == dashboard['meta']['sourceSha256'] == source_lock(ROOT)['workbookSha256'])
     check('foreign_key_integrity', not con.execute('PRAGMA foreign_key_check').fetchall())
     check('source_row_count', con.execute('SELECT COUNT(*) FROM raw_line').fetchone()[0] == profile['rowCount'])
     raw_total = con.execute('SELECT SUM(amount_units) FROM raw_line').fetchone()[0]
@@ -643,6 +641,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['download','build','validate','export'])
     args = parser.parse_args()
+    if args.command in ('download', 'build'):
+        limit_ingest()
     if args.command == 'download':
         download()
         return

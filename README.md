@@ -73,6 +73,10 @@ python -m pipeline.cli build
 python -m pipeline.cli validate
 ```
 
+The historical commands check the archive and workbook against `data/uci-source-lock.json`. They never update the lock. To change the source, independently verify the publisher's archive, workbook and byte count, then submit a reviewed lock change. Rebuild from an empty working directory for raw data and a fresh SQLite database. Review the regenerated manifest, reconciliation and dashboard together before publishing.
+
+The historical CLI allows 64 MiB for the download, two sheets, 1.1 million rows and eight columns. It limits ingestion to 30 minutes of CPU time, 45 minutes elapsed, 3 GiB of process memory and a 4 GiB SQLite database. On Unix it also applies a 4 GiB limit per file. Text that starts with spreadsheet operators, whitespace or control characters receives a leading apostrophe in CSV exports. Numeric amounts stay numeric. The original data remains in SQLite and JSON.
+
 The historical database is `data/revenuelens.sqlite3`. Original workbook files in `data/raw/` and the database are excluded from Git. The optional 124 MB `artifacts/FactInvoiceLine.csv` is generated locally for Power BI import and excluded from Git; small monthly/cohort CSVs and the report JSON remain reviewable. To regenerate lab exports from its existing database, use `python -m pipeline.cli export`.
 
 The lab preserves duplicate candidates, quarantines inconsistent invoices, reconciles source movement exactly in integer units of 1/10,000 GBP, separates anonymous-customer coverage, and keeps mature cohort denominators fixed. See [historical metrics](docs/METRICS.md), [historical verification](docs/VERIFICATION.md), and [optional invoice-lab Power BI integration](docs/POWER_BI.md).

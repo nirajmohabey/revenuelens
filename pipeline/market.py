@@ -20,6 +20,8 @@ import shutil
 import sys
 import urllib.request
 
+from .csv_export import write_dicts
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / 'data/raw/market'
 SNAPSHOTS = ROOT / 'data/snapshots/market/2026-11-17'
@@ -448,13 +450,8 @@ def build():
     result=validate(data)
     data['quality']['checks']=result['checks']
     write_json(ROOT/'dist/data/market.json',data)
-    import csv
     for name,rows in [('market_source_observations',records),('market_points',[{'month':p['month'],'category':p['category'],'sa':p['sa'],'nsa':p['nsa'],'status':p['status'],'vintage':p['vintage']} for p in points.values()])]:
-        path=ROOT/'artifacts'/f'{name}.csv'
-        with path.open('w',encoding='utf-8',newline='') as stream:
-            writer=csv.DictWriter(stream,fieldnames=list(rows[0]))
-            writer.writeheader()
-            writer.writerows(rows)
+        write_dicts(ROOT/'artifacts'/f'{name}.csv', rows)
     write_json(ROOT/'artifacts/market_reconciliation.json',{
         'releaseDate':RELEASE,'overlapComparisons':overlaps,'independentTextTotalSeries':independent,
         'latestIdentitySA':identity('sa'),'latestIdentityNSA':identity('nsa'),
