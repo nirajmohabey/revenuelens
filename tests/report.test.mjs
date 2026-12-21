@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {csv} from '../web/model.mjs';
+import {buildCSV} from '../web/market-model.mjs';
+
+test('both reports keep amounts numeric and protect spreadsheet text', () => {
+  assert.equal(csv, buildCSV);
+  assert.equal(csv([[-2.5, '-SKU', '  label', '\ttext', '\uFEFFtext', 'a"b']]),
+    '\uFEFF-2.5,"\'-SKU","\'  label","\'\ttext","\'\uFEFFtext","a""b"');
+});
 import {available,difference,money,toUSD,sourceGBP,unitPrice,REPORTING_FX,pctChange,normalizeReport} from '../web/model.mjs';
 
 test('Missing observations remain unavailable instead of becoming arithmetic zero',()=>{

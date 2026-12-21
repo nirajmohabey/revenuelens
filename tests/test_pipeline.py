@@ -88,7 +88,9 @@ class PipelineAcceptance(unittest.TestCase):
             con.row_factory = sqlite3.Row
             con.executescript((ROOT / 'sql/00_schema.sql').read_text(encoding='utf-8'))
             try:
-                with patch('pipeline.cli.write_json'):
+                lock = {'workbookSha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                        'workbookBytes': path.stat().st_size}
+                with patch('pipeline.cli.write_json'), patch('pipeline.cli.source_lock', return_value=lock):
                     one = import_workbook(con, path)
                     two = import_workbook(con, path)
                 self.assertEqual(one['sha256'], two['sha256'])

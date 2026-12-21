@@ -14,7 +14,15 @@ export function percent(value, digits=1) { return available(value) ? `${(Number(
 export function signedMoney(value, compact = true) { return available(value) ? `${value>0?'+':''}${money(value,compact)}` : 'Unavailable'; }
 export function pctChange(current,previous) { return !available(current)||!available(previous)||Number(previous)===0 ? null : (current-previous)/previous; }
 export function monthLabel(value, short = false) { const [y,m]=String(value).split('-').map(Number); return new Intl.DateTimeFormat('en-GB',{month:short?'short':'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1))); }
-export function csv(rows) { return rows.map(row=>row.map(value=>'"'+String(value??'').replaceAll('"','""')+'"').join(',')).join('\r\n'); }
+export function csv(rows) {
+  function cell(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
+    let text = String(value ?? '');
+    if (/^[=+\-@\s\p{Cc}\p{Cf}]/u.test(text)) text = "'" + text;
+    return '"' + text.replaceAll('"', '""') + '"';
+  }
+  return '\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n');
+}
 export function download(text,filename,type='text/plain') { const blob=new Blob([text],{type}); const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000); }
 export function selectComparison(data,period,country) { return data.comparisons[`${period}|${country}`] ?? null; }
 export function difference(current,previous) { return available(current)&&available(previous)?Number(current)-Number(previous):null; }
