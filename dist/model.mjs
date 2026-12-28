@@ -12,7 +12,7 @@ export function unitPrice(value) { return available(value) ? new Intl.NumberForm
 export function count(value) { return available(value) ? new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}).format(value) : 'Unavailable'; }
 export function percent(value, digits=1) { return available(value) ? `${(Number(value)*100).toFixed(digits)}%` : 'Unavailable'; }
 export function signedMoney(value, compact = true) { return available(value) ? `${value>0?'+':''}${money(value,compact)}` : 'Unavailable'; }
-export function pctChange(current,previous) { return !available(current)||!available(previous)||Number(previous)===0 ? null : (current-previous)/previous; }
+export function pctChange(current,previous) { return !available(current)||!available(previous)||Number(previous)<=0 ? null : (current-previous)/previous; }
 export function monthLabel(value, short = false) { const [y,m]=String(value).split('-').map(Number); return new Intl.DateTimeFormat('en-GB',{month:short?'short':'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1))); }
 export function csv(rows) {
   function cell(value) {

@@ -31,7 +31,7 @@ An identical line at another source-row position is retained as a duplicate cand
 | Positive merchandise units | Eligible positive quantities | Selected month and filter | Excludes free or anomalous units. |
 | Realized price per unit | Positive merchandise sales | Positive merchandise units | Quantity-weighted rate; product mix may change it. |
 
-Percent changes use `(current - previous) / previous`; a zero previous denominator is unavailable. A comparison with unavailable data does not become 0% growth. An adequately observed period can legitimately have zero eligible cancellation value.
+Percent changes use `(current - previous) / previous`; a zero or negative previous denominator is unavailable. Net merchandise movement can be negative, so the KPI then shows the signed amount instead of a percentage. The frozen `dist/data/dashboard.json` still holds a raw `netPct` for six such rows. The report does not read it. A comparison with unavailable data does not become 0% growth. An adequately observed period can legitimately have zero eligible cancellation value.
 
 ## Exact attribution
 

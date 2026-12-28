@@ -18,6 +18,8 @@ test('Missing observations remain unavailable instead of becoming arithmetic zer
   assert.equal(money(null),'Unavailable');
   assert.equal(difference(200,0),200);
   assert.equal(pctChange(0,200),-1);
+  assert.equal(pctChange(100,-50),null);
+  assert.equal(pctChange(-60,-50),null);
 });
 
 test('USD reporting converts amounts while preserving source evidence',()=>{
@@ -55,6 +57,22 @@ test('Every application route consumes the final real-data schema',async()=>{
   click({action:'dictionary'});
   assert.ok(dialog.open && dialog.innerHTML.includes('90-day repurchase rate'));
   click({action:'close-dialog'});
+  handlers.change({target:{id:'period-filter',value:'2010-12'}});
+  // Net movement can be zero or negative. A percentage of that base has no meaning.
+  const net=(period,country)=>{
+    handlers.change({target:{id:'country-filter',value:country}});
+    handlers.change({target:{id:'period-filter',value:period}});
+    click({page:'overview'});
+    return app.innerHTML.split('Net merchandise movement')[1].split('</article>')[0];
+  };
+  const signChange=net('2010-12','Japan');
+  assert.ok(signChange.includes(`+${money(12028.3,true)}`)&&!signChange.includes('%'),signChange);
+  const bothNegative=net('2011-08','Japan');
+  assert.ok(bothNegative.includes(money(-46.54,true))&&!bothNegative.includes('%'),bothNegative);
+  assert.ok(bothNegative.includes('class="change neutral"'));
+  const zeroBase=net('2011-03','Japan');
+  assert.ok(zeroBase.includes(`+${money(5.51,true)}`)&&!zeroBase.includes('%'),zeroBase);
+  assert.match(net('2011-11','All markets'),/\d%/);
   handlers.change({target:{id:'period-filter',value:'2010-12'}});
   handlers.change({target:{id:'country-filter',value:'Bahrain'}});
   click({page:'drivers'});

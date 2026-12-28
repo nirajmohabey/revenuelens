@@ -75,7 +75,7 @@ function render(){
       </div>
       <div class="currency-note"><span><strong>Native USD</strong> · nominal sales · release vintage ${e(report.meta.releaseDate)}<span class="currency-detail"> · ${state.view==='drivers'?'US national scope':e(state.view==='trust'?'Full published snapshot':category(state.category)?.name||'United States')}</span></span><button class="text-button" data-action="source" aria-label="Inspect source observation">Source evidence</button></div>
       <section id="page-content" aria-label="${titles[state.view]}">${page()}</section>
-      <footer class="footer"><span>RevenueLens <span class="separator">·</span> US Census estimates · nominal USD · subject to revision</span><span>Observation ${e(report.meta.latestMonth)} <span class="separator">·</span> Release ${e(report.meta.releaseDate)} <span class="separator">·</span> <a href="./lab.html">Historical lab</a></span></footer>
+      <footer class="footer"><span>RevenueLens <span class="separator">·</span> US Census estimates · nominal USD · subject to revision</span><span>${state.view==='trust'?`Latest observation ${e(report.meta.latestMonth)}`:`Selected observation ${e(state.month)}`} <span class="separator">·</span> Release ${e(report.meta.releaseDate)} <span class="separator">·</span> <a href="./lab.html">Historical lab</a></span></footer>
     </main></div></div>`;
   document.title=`${titles[state.view]} · RevenueLens`;
   if (focusAttribute) app.querySelector(`[${focusAttribute}="${CSS.escape(focusValue)}"]`)?.focus({preventScroll:true});
@@ -85,8 +85,8 @@ function page(){return ({overview:overview,drivers:drivers,trends:trends,trust:t
 function insight(){
   const m=periodMetrics();const uncertainty=interval(published());
   const message=uncertainty?.includesZero
-    ? `<strong>The monthly increase is not statistically distinguishable from zero.</strong> The published ${Math.round((published().confidenceLevel||.9)*100)}% interval is ${percentage(uncertainty.low)} to ${percentage(uncertainty.high)}. Interpret the sector mix and the longer trend before calling an acceleration.`
-    : `<strong>${e(category(state.category).shortName||category(state.category).name)}: ${percentage(m.mom)} month over month, ${percentage(m.yoy)} year over year.</strong> These are nominal sales estimates. Price changes, seasonal patterns, and revisions affect interpretation.`;
+    ? `<strong>The ${e(dateLabel(state.month))} monthly change is not statistically distinguishable from zero.</strong> The published ${Math.round((published().confidenceLevel||.9)*100)}% interval is ${percentage(uncertainty.low)} to ${percentage(uncertainty.high)}. Interpret the sector mix and the longer trend before calling an acceleration.`
+    : `<strong>${e(category(state.category).shortName||category(state.category).name)}, ${e(dateLabel(state.month))}: ${percentage(m.mom)} month over month, ${percentage(m.yoy)} year over year.</strong> These are nominal sales estimates. Price changes, seasonal patterns, and revisions affect interpretation.`;
   return `<div class="insight-banner"><span class="insight-icon">${icon('bulb')}</span><p>${message}</p><button class="text-button" data-view="memo">Read the brief ${icon('memo')}</button></div>`;
 }
 function kpis(id=state.category){

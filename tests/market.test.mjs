@@ -48,6 +48,11 @@ test('Every current report period, industry and basis renders from real source v
     }
   }
   click({view:'trust'});assert.ok(app.innerHTML.includes('Reconcile the latest national total'));
+  change('market-basis','sa');change('market-category','total');change('market-month','2025-10');click({view:'overview'});
+  assert.ok(app.innerHTML.includes('Selected observation 2025-10'));
+  assert.ok(!app.innerHTML.includes('observation 2026-10'));
+  assert.match(app.innerHTML.split('insight-banner')[1].split('</p>')[0],/Oct(ober)? 2025/);
+  click({view:'trust'});assert.ok(app.innerHTML.includes('Latest observation 2026-10'));
   change('market-month','2026-10');change('market-category','total');change('market-basis','sa');click({view:'trends'});
   assert.ok(app.innerHTML.includes('The interval contains zero'));
   change('market-basis','nsa');
