@@ -62,7 +62,7 @@ test('Every current report period, industry and basis renders from real source v
   assert.equal(c.value,748220);assert.equal(c.previous,746637);
   // The audit has a fixed scope even after another industry/month was selected.
   change('market-month','2025-10');change('market-category','447');change('market-basis','nsa');click({view:'trust'});
-  assert.ok(app.innerHTML.includes('aria-label="Download source audit"'));
+  assert.ok(app.innerHTML.includes('aria-label="Download audit of the sources"'));
   click({action:'source'});
   assert.ok(dialog.innerHTML.includes('2026-10')&&dialog.innerHTML.includes('748,220')&&dialog.innerHTML.includes('column J'));
   assert.ok(!dialog.innerHTML.includes('Gasoline stations'));
